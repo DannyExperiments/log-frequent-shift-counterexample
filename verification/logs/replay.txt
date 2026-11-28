@@ -1,0 +1,3 @@
+PASS: dyadic separation, plateau height and canonical arithmetic through level 128.
+PASS: exact type assignments and worked-example reciprocal products.
+Finite replay only. The proof supplies the infinite estimates.

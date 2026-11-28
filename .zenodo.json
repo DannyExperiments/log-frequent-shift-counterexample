@@ -1,0 +1,24 @@
+{
+  "title": "A logarithmically frequent weighted shift without canonical tail summability",
+  "creators": [
+    {
+      "name": "DannyExperiments"
+    }
+  ],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "keywords": [
+    "frequent hypercyclicity",
+    "rho-frequent hypercyclicity",
+    "calibrated density",
+    "weighted backward shifts",
+    "unilateral weighted shift",
+    "uniform canonical tails",
+    "reciprocal weight products",
+    "difference sets",
+    "linear dynamics",
+    "Q2645"
+  ],
+  "description": "<p>We answer the general necessity question in Section 4 of Carroll and Gilmore (Q2645). For the calibration ρ(t) = log₂(1+t/2), one positive weight sequence in [1/2, 2] defines a unilateral weighted backward shift that is ρ-frequently hypercyclic on every ℓᵖ, 1 ≤ p &lt; ∞. At i = 0 and k = 1, every summand of their canonical series (4.1) equals one. The density is the unweighted number of visits through N divided by ρ(N).</p>\n<p>Proof. Choose actual times tⱼ = 3·2^(j+8). Take the reciprocal weight products to be 2 to the negative of a 1-Lipschitz exponent profile. It has high plateaus at actual times and at their positive differences, so orbit blocks approximate dense targets with summable errors and positive lower calibrated density. The peaks stay separated from powers of two, while the tested canonical gaps equal 2^(j+2) − 4. At level 3, difference center 4608 = t₃ − t₁ gives a reciprocal product at most 1/8 and lies 512 away from 4096. The canonical gap 4092 lies four away and has reciprocal product one.</p>\n<p>Prior work and scope. Ernst–Mouze used difference sets and a maximum of component partial products for a harmonically weighted density example on c₀, building on Bayart–Ruzsa. This construction places ℓᵖ orbit blocks while avoiding the prescribed canonical indices. The ordinary-density characterization and the necessity theorem for weights at least one have distinct hypotheses. A bounded search located no matching prior solution.</p>\n<p>Checks and materials. The record includes the PDF, editable LaTeX source, bibliography, citation metadata, checksums, and evidence ZIP with proofs, audit reports, an exact finite replay and a self-contained interactive guide. The finite checks illustrate samples of the geometric estimates. The proof supplies the infinite result. Internally reviewed, not peer reviewed.</p>\n<p>AI roles. The submitting project agent supplied the counterexample and direct orbit coding. The handoff packet does not identify that agent’s exact model build. ChatGPT Astra 6.2 (OpenAI Codex) independently audited the mathematics. GPT-6.2 Sol (OpenAI Codex) performed the bounded literature check, derived the alternative calibration argument, and prepared the manuscript, replay, diagram, and release files. DannyExperiments provided project direction and is the citation identity.</p>\n<p><a href=\"https://arxiv.org/pdf/2606.10943v1#page=9\">Original question</a>.</p>\n"
+}

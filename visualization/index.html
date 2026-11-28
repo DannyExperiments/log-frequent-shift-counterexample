@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canonical times and actual return times</title>
+<style>
+:root{color-scheme:dark;--ink:#f3f7ff;--sub:#b5c4d9;--aqua:#6aded6;--amber:#ffc66d;--bg:#111827;--edge:#35445c}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(100% - 36px,1000px);margin:42px auto 60px} h1{font:550 clamp(32px,5vw,54px)/1.04 Georgia,serif;margin:0 0 12px}
+p{color:var(--sub);max-width:74ch} .panel{border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:#152034}
+canvas{display:block;width:100%;height:auto;aspect-ratio:920 / 430;touch-action:pan-y}
+.controls{padding:14px 18px;display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--edge);align-items:center}
+label{display:flex;gap:8px;align-items:center} input,select,button{font:inherit;accent-color:var(--aqua)} button,select{color:var(--ink);background:#22324b;border:1px solid #526582;border-radius:6px;padding:5px 9px}
+section{margin:25px 0} h2{font:500 29px Georgia,serif;margin:0 0 12px} dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0}
+dl div{border:1px solid var(--edge);padding:12px 15px;border-radius:8px} dt{color:var(--sub);font-size:.88rem} dd{margin:5px 0 0;font:650 18px ui-monospace,monospace}
+.aqua{color:var(--aqua)}.amber{color:var(--amber)} a{color:var(--aqua)}
+</style>
+<main>
+<h1>Canonical times and actual return times</h1>
+<p>The exponent profile makes reciprocal weight products small at the actual hitting times and their differences. Canonical gaps stay near powers of two, beyond the support of those peaks.</p>
+<div class="panel">
+<canvas id="scene" width="920" height="430" aria-label="Rotating 3D projection. Cyan stems identify actual centers, and amber marks identify powers of two. Exact indices and distances follow below."></canvas>
+<div class="controls">
+<label>Level <select id="level"></select></label>
+<label>Selected center <select id="center"></select></label>
+<label>View angle <input id="angle" type="range" min="-55" max="55" value="32"></label>
+<button id="motion" type="button" aria-pressed="false">Rotate</button>
+</div>
+</div>
+<section aria-live="polite">
+<h2 id="case">Level 3</h2>
+<dl>
+<div><dt>Center s</dt><dd id="s"></dd></div>
+<div><dt>Nearest power of two</dt><dd id="pow"></dd></div>
+<div><dt>Distance</dt><dd id="dist"></dd></div>
+<div><dt>Positive contribution requires</dt><dd id="window"></dd></div>
+<div><dt>Reciprocal product at s</dt><dd id="alpha"></dd></div>
+<div><dt>Canonical gap near 2D</dt><dd id="gap"></dd></div>
+</dl>
+</section>
+<section>
+<h2>Reading the geometry</h2>
+<p><span class="aqua">Cyan stems</span> show the selected level's centers. Their displayed heights are all the level exponent. The true contribution remains at that height across [s, s + j] and falls by one per integer step away from that plateau.</p>
+<p><span class="amber">Amber rings</span> mark powers of two in units of D = 2<sup>j+8</sup>. The canonical gap 2D − 4 sits four positions from 2D. The plot marks powers of two as rings because the four-position offsets are tiny at this scale. The exact integers above show the point and its enforced reciprocal product α = 1.</p>
+</section>
+<p><a href="https://arxiv.org/pdf/2606.10943v1#page=8">Carroll–Gilmore, §4</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const [level, center, angle, motion] = ['level','center','angle','motion'].map($);
+const ctx = $('scene').getContext('2d');
+const palette = {aqua:'#6aded6', amber:'#ffc66d', white:'#f3f7ff', sub:'#b5c4d9', grid:'#35445c'};
+const fmt = n => n.toLocaleString('en-US');
+let data, animation = 0, start = 0;
+for (let j=1;j<=12;j++) level.add(new Option(j,j));
+level.value = '3';
+function setLevel() {
+  const j=Number(level.value), D=2**(j+8), t=3*D;
+  const centers = [{s:t,label:'Hitting time t' + j}];
+  for(let i=1;i<j;i++) centers.push({s:t-3*2**(i+8),label:'Difference t'+j+' − t'+i});
+  data={j,D,centers};
+  center.replaceChildren(...centers.map((item,k)=>new Option(item.label,k)));
+  center.value=String(j>1?1:0);
+  update();
+}
+function update() {
+  const {j,D,centers}=data, {s,label}=centers[Number(center.value)];
+  const low=2**Math.floor(Math.log2(s)), high=2*low;
+  const nearest=s-low<=high-s?low:high;
+  const values={case:'Level '+j+' · '+label,s:fmt(s),pow:fmt(nearest),dist:fmt(Math.abs(s-nearest)),
+    window:'|n − s| < '+2*j,alpha:'α ≤ 1/'+fmt(2**j),gap:fmt(2*D-4)+' · α = 1'};
+  for(const [id,value] of Object.entries(values)) $(id).textContent=value;
+  draw();
+}
+function draw() {
+  const {j,D,centers}=data, theta=Number(angle.value)*Math.PI/180;
+  const c=Math.cos(theta), s=Math.sin(theta);
+  const project=(x,y,z)=>[460+180*((x-2.5)*c+(y-.55)*s),252+67*((y-.55)*c-(x-2.5)*s)-153*z];
+  function line(a,b,color,w=1) {
+    ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...project(...a));ctx.lineTo(...project(...b));ctx.stroke();
+  }
+  function point(p,color,r,fill=true) {
+    ctx.beginPath();ctx.arc(...project(...p),r,0,2*Math.PI);
+    ctx.lineWidth=2;ctx.strokeStyle=color;ctx.fillStyle=color;
+    if(fill) ctx.fill(); else ctx.stroke();
+  }
+  function text(p,label,color,dx=0,dy=0) {
+    const [x,y]=project(...p);ctx.fillStyle=color;ctx.font='600 15px system-ui,sans-serif';
+    ctx.fillText(label,x+dx,y+dy);
+  }
+  ctx.fillStyle='#152034';ctx.fillRect(0,0,920,430);
+  ctx.fillStyle=palette.white;ctx.font='600 19px system-ui,sans-serif';
+  ctx.fillText('Exponent peaks and the dyadic grid',24,35);
+  ctx.fillStyle=palette.sub;ctx.font='15px system-ui,sans-serif';
+  ctx.fillText('Horizontal coordinates are in units of D = '+fmt(D)+'.',24,61);
+  for(const y of [0,.36,.72,1.08]) line([.8,y,0],[4.2,y,0],palette.grid);
+  for(const x of [1,2,3,4]) line([x,0,0],[x,1.08,0],palette.grid);
+  line([.8,0,0],[4.2,0,0],palette.amber,1.5);
+  for(const x of [1,2,4]) {
+    point([x,0,0],palette.amber,6,false);
+    text([x,0,0],x+'D',palette.amber,-10,-13);
+  }
+  for(const [k,item] of centers.entries()) {
+    const p=[item.s/D,.72,0], top=[item.s/D,.72,.83];
+    const active=k===Number(center.value), color=active?palette.white:palette.aqua;
+    line([item.s/D,0,0],p,'#42667a',1);
+    line(p,top,color,active?4:2);
+    point(top,color,active?7:4);
+    if(active) text(top,'s = '+fmt(item.s),color,10,-4);
+  }
+  ctx.font='15px system-ui,sans-serif';
+  ctx.fillStyle=palette.aqua;ctx.fillText('Actual centers',24,402);
+  ctx.fillStyle=palette.amber;ctx.fillText('Powers of two',158,402);
+  ctx.fillStyle=palette.sub;ctx.fillText('Vertical stems have exponent '+j+'.',290,402);
+}
+function tick(now) {
+  if(!start) start=now;
+  angle.value=String(Math.round(48*Math.sin((now-start)/1500)));
+  draw();animation=requestAnimationFrame(tick);
+}
+motion.addEventListener('click',()=>{
+  if(animation){cancelAnimationFrame(animation);animation=0;motion.textContent='Rotate';start=0}
+  else {animation=requestAnimationFrame(tick);motion.textContent='Pause'}
+  motion.setAttribute('aria-pressed',String(Boolean(animation)));
+});
+level.addEventListener('change',setLevel);
+center.addEventListener('change',update);
+angle.addEventListener('input',draw);
+setLevel();
+</script>
+</html>
